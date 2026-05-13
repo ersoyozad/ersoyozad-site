@@ -1,0 +1,943 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Bağlanma Stili Testi — Kritik Karar Koçu</title>
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,300;0,400;0,600;1,300;1,400&family=DM+Mono:wght@300;400;500&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg: #0a0908;
+    --surface: #131110;
+    --surface2: #1a1816;
+    --gold: #c9a84c;
+    --gold-dim: #7a5f28;
+    --gold-light: #e8cc7a;
+    --cream: #f0e8d8;
+    --muted: #666;
+    --line: #222;
+    --green: #4a7c59;
+    --green-dim: #2d4a35;
+  }
+
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+
+  body {
+    background: var(--bg);
+    color: var(--cream);
+    font-family: 'DM Mono', monospace;
+    min-height: 100vh;
+    overflow-x: hidden;
+  }
+
+  .progress-bar {
+    position: fixed;
+    top: 0; left: 0;
+    height: 2px;
+    background: var(--gold);
+    transition: width 0.4s ease;
+    z-index: 100;
+  }
+
+  /* ── INTRO ── */
+  #intro {
+    min-height: 100vh;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    padding: 60px 32px;
+    text-align: center;
+  }
+
+  #intro::before {
+    content: '';
+    position: fixed;
+    inset: 0;
+    background: radial-gradient(ellipse at 50% 60%, #1a1408 0%, #0a0908 70%);
+    z-index: -1;
+  }
+
+  .intro-label {
+    font-size: 10px;
+    letter-spacing: 5px;
+    text-transform: uppercase;
+    color: var(--gold-dim);
+    margin-bottom: 32px;
+  }
+
+  .intro-title {
+    font-family: 'Cormorant Garamond', serif;
+    font-size: clamp(36px, 7vw, 72px);
+    font-weight: 300;
+    line-height: 1.1;
+    color: var(--cream);
+    margin-bottom: 8px;
+  }
+
+  .intro-title em { font-style: italic; color: var(--gold); }
+
+  .intro-sub {
+    font-size: 11px;
+    color: var(--muted);
+    letter-spacing: 2px;
+    text-transform: uppercase;
+    margin-bottom: 48px;
+  }
+
+  .intro-desc {
+    max-width: 520px;
+    font-family: 'Cormorant Garamond', serif;
+    font-size: 18px;
+    font-weight: 300;
+    line-height: 1.8;
+    color: #999;
+    margin-bottom: 24px;
+  }
+
+  .intro-desc strong { color: var(--cream); font-weight: 400; }
+
+  .intro-explain {
+    max-width: 520px;
+    margin-bottom: 48px;
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 12px;
+    text-align: left;
+  }
+
+  .explain-box {
+    background: var(--surface);
+    border: 1px solid var(--line);
+    border-left: 2px solid var(--gold-dim);
+    padding: 16px 20px;
+  }
+
+  .explain-box-title {
+    font-size: 9px;
+    letter-spacing: 3px;
+    text-transform: uppercase;
+    color: var(--gold-dim);
+    margin-bottom: 8px;
+  }
+
+  .explain-box-text {
+    font-family: 'Cormorant Garamond', serif;
+    font-size: 15px;
+    color: #888;
+    line-height: 1.6;
+  }
+
+  .btn-start {
+    background: transparent;
+    border: 1px solid var(--gold-dim);
+    color: var(--gold);
+    font-family: 'DM Mono', monospace;
+    font-size: 11px;
+    letter-spacing: 4px;
+    text-transform: uppercase;
+    padding: 18px 48px;
+    cursor: pointer;
+    transition: all 0.3s ease;
+    position: relative;
+    overflow: hidden;
+  }
+
+  .btn-start::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background: var(--gold);
+    transform: translateX(-101%);
+    transition: transform 0.3s ease;
+    z-index: -1;
+  }
+
+  .btn-start:hover { color: var(--bg); border-color: var(--gold); }
+  .btn-start:hover::before { transform: translateX(0); }
+
+  .intro-note {
+    margin-top: 24px;
+    font-size: 10px;
+    color: #444;
+    letter-spacing: 1px;
+  }
+
+  /* ── FORM ── */
+  #form-screen { display: none; min-height: 100vh; padding: 80px 24px; }
+
+  .form-container { max-width: 680px; margin: 0 auto; }
+
+  .form-header {
+    margin-bottom: 56px;
+    padding-bottom: 32px;
+    border-bottom: 1px solid var(--line);
+  }
+
+  .form-step {
+    font-size: 10px;
+    letter-spacing: 4px;
+    color: var(--gold-dim);
+    text-transform: uppercase;
+    margin-bottom: 12px;
+  }
+
+  .form-title {
+    font-family: 'Cormorant Garamond', serif;
+    font-size: 32px;
+    font-weight: 300;
+    color: var(--cream);
+    line-height: 1.3;
+  }
+
+  .form-instruction {
+    margin-top: 16px;
+    font-size: 12px;
+    color: var(--muted);
+    line-height: 1.7;
+  }
+
+  .name-field { margin-bottom: 48px; }
+
+  .field-label {
+    font-size: 10px;
+    letter-spacing: 3px;
+    text-transform: uppercase;
+    color: var(--gold-dim);
+    display: block;
+    margin-bottom: 12px;
+  }
+
+  .field-input {
+    background: var(--surface);
+    border: 1px solid var(--line);
+    border-bottom-color: var(--gold-dim);
+    color: var(--cream);
+    font-family: 'Cormorant Garamond', serif;
+    font-size: 22px;
+    font-weight: 300;
+    padding: 12px 16px;
+    width: 100%;
+    outline: none;
+    transition: border-color 0.2s;
+  }
+
+  .field-input:focus { border-bottom-color: var(--gold); }
+  .field-input::placeholder { color: #333; }
+
+  .question-block {
+    margin-bottom: 40px;
+    padding: 28px 32px;
+    background: var(--surface);
+    border-left: 2px solid var(--line);
+    transition: border-color 0.2s;
+    animation: fadeUp 0.4s ease both;
+  }
+
+  .question-block:hover { border-left-color: var(--gold-dim); }
+
+  @keyframes fadeUp {
+    from { opacity: 0; transform: translateY(12px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+
+  .q-number {
+    font-size: 10px;
+    letter-spacing: 3px;
+    color: var(--gold-dim);
+    text-transform: uppercase;
+    margin-bottom: 10px;
+    display: flex;
+    align-items: center;
+    gap: 12px;
+  }
+
+  .q-dimension {
+    font-size: 9px;
+    letter-spacing: 2px;
+    color: #333;
+    padding: 2px 8px;
+    border: 1px solid #222;
+  }
+
+  .q-text {
+    font-family: 'Cormorant Garamond', serif;
+    font-size: 22px;
+    font-weight: 300;
+    color: var(--cream);
+    line-height: 1.5;
+    margin-bottom: 8px;
+  }
+
+  .q-context {
+    font-family: 'Cormorant Garamond', serif;
+    font-size: 14px;
+    font-style: italic;
+    color: #555;
+    line-height: 1.6;
+    margin-bottom: 24px;
+  }
+
+  .scale-wrapper { display: flex; flex-direction: column; gap: 8px; }
+
+  .scale-labels {
+    display: flex;
+    justify-content: space-between;
+    font-size: 9px;
+    letter-spacing: 1px;
+    color: #444;
+    text-transform: uppercase;
+    margin-bottom: 4px;
+  }
+
+  .scale-options { display: flex; gap: 6px; }
+
+  .scale-option {
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 6px;
+  }
+
+  .scale-option input[type="radio"] { display: none; }
+
+  .scale-btn {
+    width: 100%;
+    height: 44px;
+    background: var(--surface2);
+    border: 1px solid var(--line);
+    color: var(--muted);
+    font-family: 'DM Mono', monospace;
+    font-size: 13px;
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    transition: all 0.15s ease;
+    user-select: none;
+  }
+
+  .scale-btn:hover { border-color: var(--gold-dim); color: var(--gold-dim); }
+  .scale-option input:checked + .scale-btn {
+    background: var(--gold);
+    border-color: var(--gold);
+    color: var(--bg);
+    font-weight: 500;
+  }
+
+  .submit-area {
+    margin-top: 56px;
+    padding-top: 32px;
+    border-top: 1px solid var(--line);
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 16px;
+  }
+
+  .btn-submit {
+    background: transparent;
+    border: 1px solid var(--gold-dim);
+    color: var(--gold);
+    font-family: 'DM Mono', monospace;
+    font-size: 11px;
+    letter-spacing: 4px;
+    text-transform: uppercase;
+    padding: 18px 48px;
+    cursor: pointer;
+    transition: all 0.3s ease;
+    position: relative;
+    overflow: hidden;
+  }
+
+  .btn-submit::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background: var(--gold);
+    transform: translateX(-101%);
+    transition: transform 0.3s ease;
+    z-index: -1;
+  }
+
+  .btn-submit:hover:not(:disabled) { color: var(--bg); border-color: var(--gold); }
+  .btn-submit:hover:not(:disabled)::before { transform: translateX(0); }
+  .btn-submit:disabled { opacity: 0.3; cursor: not-allowed; }
+  .submit-note { font-size: 10px; color: #444; letter-spacing: 1px; }
+
+  /* ── RESULT ── */
+  #result-screen { display: none; min-height: 100vh; padding: 80px 24px; }
+
+  .result-container { max-width: 680px; margin: 0 auto; }
+
+  .result-header { margin-bottom: 48px; }
+
+  .result-name {
+    font-size: 10px;
+    letter-spacing: 4px;
+    color: var(--gold-dim);
+    text-transform: uppercase;
+    margin-bottom: 8px;
+  }
+
+  .result-greeting {
+    font-family: 'Cormorant Garamond', serif;
+    font-size: 42px;
+    font-weight: 300;
+    color: var(--cream);
+    line-height: 1.2;
+  }
+
+  .result-greeting em { color: var(--gold); font-style: italic; }
+
+  .style-card {
+    background: var(--surface);
+    border: 1px solid var(--gold-dim);
+    padding: 40px;
+    margin-bottom: 24px;
+    position: relative;
+    overflow: hidden;
+    animation: fadeUp 0.6s ease both;
+  }
+
+  .style-card::before {
+    content: '';
+    position: absolute;
+    top: 0; left: 0; right: 0;
+    height: 1px;
+    background: linear-gradient(to right, transparent, var(--gold), transparent);
+  }
+
+  .style-tag {
+    font-size: 9px;
+    letter-spacing: 4px;
+    color: var(--gold-dim);
+    text-transform: uppercase;
+    margin-bottom: 16px;
+  }
+
+  .style-name {
+    font-family: 'Cormorant Garamond', serif;
+    font-size: 52px;
+    font-weight: 300;
+    color: var(--gold);
+    line-height: 1;
+    margin-bottom: 20px;
+  }
+
+  .style-desc {
+    font-family: 'Cormorant Garamond', serif;
+    font-size: 18px;
+    font-weight: 300;
+    color: #999;
+    line-height: 1.8;
+  }
+
+  .style-desc strong { color: var(--cream); font-weight: 400; }
+
+  /* Detail cards */
+  .detail-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 16px;
+    margin-bottom: 24px;
+    animation: fadeUp 0.6s 0.05s ease both;
+  }
+
+  .detail-card {
+    background: var(--surface2);
+    border: 1px solid var(--line);
+    padding: 24px;
+  }
+
+  .detail-card-title {
+    font-size: 9px;
+    letter-spacing: 3px;
+    text-transform: uppercase;
+    margin-bottom: 14px;
+  }
+
+  .detail-card-title.green { color: var(--green); }
+  .detail-card-title.amber { color: var(--gold-dim); }
+
+  .detail-list {
+    list-style: none;
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+  }
+
+  .detail-list li {
+    font-family: 'Cormorant Garamond', serif;
+    font-size: 15px;
+    color: #888;
+    line-height: 1.5;
+    padding-left: 14px;
+    position: relative;
+  }
+
+  .detail-list li::before {
+    content: '—';
+    position: absolute;
+    left: 0;
+    color: #444;
+    font-size: 12px;
+  }
+
+  /* Scores */
+  .scores {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 16px;
+    margin-bottom: 24px;
+    animation: fadeUp 0.6s 0.1s ease both;
+  }
+
+  .score-card {
+    background: var(--surface2);
+    padding: 24px;
+    border: 1px solid var(--line);
+  }
+
+  .score-label {
+    font-size: 9px;
+    letter-spacing: 3px;
+    color: var(--muted);
+    text-transform: uppercase;
+    margin-bottom: 4px;
+  }
+
+  .score-sublabel {
+    font-family: 'Cormorant Garamond', serif;
+    font-size: 13px;
+    color: #444;
+    margin-bottom: 12px;
+    line-height: 1.4;
+  }
+
+  .score-value {
+    font-family: 'Cormorant Garamond', serif;
+    font-size: 40px;
+    font-weight: 300;
+    color: var(--cream);
+    line-height: 1;
+    margin-bottom: 8px;
+  }
+
+  .score-bar { height: 2px; background: var(--line); overflow: hidden; }
+  .score-fill { height: 100%; background: var(--gold); transition: width 1s ease; }
+
+  /* Decision impact */
+  .decision-block {
+    background: var(--surface);
+    border: 1px solid var(--line);
+    border-top: 2px solid var(--gold-dim);
+    padding: 32px;
+    margin-bottom: 24px;
+    animation: fadeUp 0.6s 0.15s ease both;
+  }
+
+  .decision-block-title {
+    font-size: 9px;
+    letter-spacing: 3px;
+    color: var(--gold-dim);
+    text-transform: uppercase;
+    margin-bottom: 16px;
+  }
+
+  .decision-block-text {
+    font-family: 'Cormorant Garamond', serif;
+    font-size: 18px;
+    font-weight: 300;
+    color: #999;
+    line-height: 1.8;
+  }
+
+  .decision-block-text strong { color: var(--cream); font-weight: 400; }
+
+  /* Coaching note */
+  .coaching-note {
+    background: var(--surface);
+    border-left: 2px solid var(--gold-dim);
+    padding: 28px 32px;
+    margin-bottom: 24px;
+    animation: fadeUp 0.6s 0.2s ease both;
+  }
+
+  .coaching-note-label {
+    font-size: 9px;
+    letter-spacing: 3px;
+    color: var(--gold-dim);
+    text-transform: uppercase;
+    margin-bottom: 12px;
+  }
+
+  .coaching-note-text {
+    font-family: 'Cormorant Garamond', serif;
+    font-size: 18px;
+    font-weight: 300;
+    color: #999;
+    line-height: 1.8;
+  }
+
+  .coaching-note-text strong { color: var(--cream); font-weight: 400; }
+
+  /* CTA */
+  .cta-block {
+    padding-top: 32px;
+    border-top: 1px solid var(--line);
+    animation: fadeUp 0.6s 0.3s ease both;
+  }
+
+  .cta-text {
+    font-family: 'Cormorant Garamond', serif;
+    font-size: 22px;
+    font-weight: 300;
+    color: var(--cream);
+    line-height: 1.5;
+    margin-bottom: 24px;
+  }
+
+  .cta-text em { color: var(--gold); font-style: italic; }
+
+  .btn-cta {
+    background: var(--gold);
+    border: none;
+    color: var(--bg);
+    font-family: 'DM Mono', monospace;
+    font-size: 11px;
+    letter-spacing: 4px;
+    text-transform: uppercase;
+    padding: 18px 48px;
+    cursor: pointer;
+    text-decoration: none;
+    display: inline-block;
+    transition: background 0.2s;
+  }
+
+  .btn-cta:hover { background: var(--gold-light); }
+
+  .footer-brand {
+    margin-top: 48px;
+    padding-top: 24px;
+    border-top: 1px solid var(--line);
+    font-size: 10px;
+    color: #333;
+    letter-spacing: 2px;
+    text-align: center;
+  }
+
+  @media (max-width: 520px) {
+    .scale-btn { height: 38px; font-size: 12px; }
+    .scores, .detail-grid { grid-template-columns: 1fr; }
+    .question-block { padding: 20px; }
+    .style-card { padding: 28px; }
+    .intro-explain { grid-template-columns: 1fr; }
+  }
+</style>
+</head>
+<body>
+
+<div class="progress-bar" id="progressBar" style="width:0%"></div>
+
+<!-- INTRO -->
+<div id="intro">
+  <span class="intro-label">Kritik Karar Koçu — Değerlendirme Aracı</span>
+  <h1 class="intro-title">Bağlanma<br><em>Stili Testi</em></h1>
+  <p class="intro-sub">Yakın İlişkilerde Yaşantılar Envanteri · Kısa Form</p>
+  <p class="intro-desc">
+    Evlilik ya da boşanma eşiğinde verilen kararların büyük çoğunluğu, farkında olmadan çalışan <strong>bağlanma örüntüleriyle</strong> şekillenir. Bu 9 soruluk test, ilişkinizdeki temel dinamikleri görünür kılmak için bir başlangıç noktasıdır.
+  </p>
+
+  <div class="intro-explain">
+    <div class="explain-box">
+      <div class="explain-box-title">Kaçınma Boyutu</div>
+      <div class="explain-box-text">Duygusal yakınlıktan ne kadar rahatsızlık duyduğunuzu ölçer. Yüksek kaçınma; mesafe, bağımsızlık ve "ihtiyaç duymama" biçiminde görünür.</div>
+    </div>
+    <div class="explain-box">
+      <div class="explain-box-title">Kaygı Boyutu</div>
+      <div class="explain-box-text">Terk edilme ve yeterince sevilmeme korkusunu ölçer. Yüksek kaygı; sürekli onay arama, kıskançlık ve ilişkide "yeterli mi?" sorusu biçiminde görünür.</div>
+    </div>
+  </div>
+
+  <button class="btn-start" onclick="showForm()">Teste Başla</button>
+  <p class="intro-note">9 soru · yaklaşık 3 dakika · bilimsel ölçek (ECR-S)</p>
+</div>
+
+<!-- FORM -->
+<div id="form-screen">
+  <div class="form-container">
+    <div class="form-header">
+      <div class="form-step">Değerlendirme</div>
+      <h2 class="form-title">Eşinizi veya romantik partnerinizi düşünerek yanıtlayın</h2>
+      <p class="form-instruction">
+        Her ifade için <strong>1 (Beni hiç tanımlamıyor)</strong> ile <strong>7 (Beni tam tanımlıyor)</strong> arasında bir değer seçin. Doğru veya yanlış cevap yoktur — içgüdüsel tepkiniz en değerli olanıdır.
+      </p>
+    </div>
+
+    <div class="name-field">
+      <label class="field-label" for="nameInput">Adınız</label>
+      <input class="field-input" id="nameInput" type="text" placeholder="Adınızı yazın..." autocomplete="off">
+    </div>
+
+    <div id="questions-container"></div>
+
+    <div class="submit-area">
+      <button class="btn-submit" id="submitBtn" onclick="calculateResult()" disabled>
+        Sonuçları Gör
+      </button>
+      <p class="submit-note" id="submitNote">Tüm soruları yanıtladığınızda sonuçlarınız görünecek</p>
+    </div>
+
+    <div class="footer-brand">@hergun1dozkocluk · Kritik Karar Koçluğu</div>
+  </div>
+</div>
+
+<!-- RESULT -->
+<div id="result-screen">
+  <div class="result-container">
+
+    <div class="result-header">
+      <div class="result-name" id="resultName"></div>
+      <h2 class="result-greeting">Bağlanma stiliniz:<br><em id="resultStyleName"></em></h2>
+    </div>
+
+    <div class="style-card">
+      <div class="style-tag">Profil</div>
+      <div class="style-name" id="styleNameBig"></div>
+      <p class="style-desc" id="styleDesc"></p>
+    </div>
+
+    <div class="detail-grid">
+      <div class="detail-card">
+        <div class="detail-card-title green">Güçlü Yanlarınız</div>
+        <ul class="detail-list" id="strengths"></ul>
+      </div>
+      <div class="detail-card">
+        <div class="detail-card-title amber">Dikkat Gerektiren Alanlar</div>
+        <ul class="detail-list" id="challenges"></ul>
+      </div>
+    </div>
+
+    <div class="scores">
+      <div class="score-card">
+        <div class="score-label">Kaçınma Puanı</div>
+        <div class="score-sublabel">Duygusal yakınlıktan kaçınma eğilimi</div>
+        <div class="score-value" id="avoidScore"></div>
+        <div class="score-bar"><div class="score-fill" id="avoidBar"></div></div>
+      </div>
+      <div class="score-card">
+        <div class="score-label">Kaygı Puanı</div>
+        <div class="score-sublabel">Terk edilme ve onaylanmama korkusu</div>
+        <div class="score-value" id="anxScore"></div>
+        <div class="score-bar"><div class="score-fill" id="anxBar"></div></div>
+      </div>
+    </div>
+
+    <div class="decision-block">
+      <div class="decision-block-title">Bu Stil Karar Sürecinizi Nasıl Etkiler?</div>
+      <p class="decision-block-text" id="decisionImpact"></p>
+    </div>
+
+    <div class="coaching-note">
+      <div class="coaching-note-label">Koçluk Perspektifi</div>
+      <p class="coaching-note-text" id="coachingNote"></p>
+    </div>
+
+    <div class="cta-block">
+      <p class="cta-text">
+        Bu sonuç bir başlangıç noktasıdır. <em>Kararınızı birlikte netleştirebiliriz.</em>
+      </p>
+      <a class="btn-cta" href="https://cal.com/ersoyozad/kimya" target="_blank">Ücretsiz Kimya Görüşmesi</a>
+    </div>
+
+    <div class="footer-brand">@hergun1dozkocluk · Kritik Karar Koçluğu · ersoyozad.com.tr</div>
+  </div>
+</div>
+
+<script>
+const questions = [
+  {
+    text: "İhtiyacım olduğunda bu kişiye başvurmak bana iyi gelir.",
+    context: "Zor bir günde partnerinize açılmak içinizde nasıl bir his uyandırır?",
+    dimension: "Kaçınma", reverse: true
+  },
+  {
+    text: "Sorunlarımı ve endişelerimi genellikle bu kişiyle paylaşırım.",
+    context: "Kafanızı kurcalayan bir şeyi partnerinizle konuşmak ne kadar doğal gelir?",
+    dimension: "Kaçınma", reverse: true
+  },
+  {
+    text: "Konuları bu kişiyle konuşurum.",
+    context: "Günlük düşüncelerinizi, duygu ve fikirlerinizi ne ölçüde paylaşırsınız?",
+    dimension: "Kaçınma", reverse: true
+  },
+  {
+    text: "Bu kişiye güvenip dayanmak bana kolay gelir.",
+    context: "Zor anlarda partnerinizin yanınızda olacağına güvenmek nasıl bir his?",
+    dimension: "Kaçınma", reverse: true
+  },
+  {
+    text: "Bu kişiye kendimi açmak konusunda kendimi rahat hissetmem.",
+    context: "İç dünyanızı, korkularınızı veya zayıf hissettiğiniz anları paylaşmak sizi nasıl etkiler?",
+    dimension: "Kaçınma", reverse: false
+  },
+  {
+    text: "İçimde ne hissettiğimi bu kişiye göstermemeyi tercih ederim.",
+    context: "Üzgün, kızgın ya da kırılgan hissediyorken bu duyguları saklamak ne kadar doğal geliyor?",
+    dimension: "Kaçınma", reverse: false
+  },
+  {
+    text: "Bu kişinin beni gerçekten umursamadığından sık sık endişelenirim.",
+    context: "Partnerinizin ilgisizmiş gibi göründüğü anlarda aklınızdan ilk ne geçer?",
+    dimension: "Kaygı", reverse: false
+  },
+  {
+    text: "Bu kişinin beni terk edebileceğinden korkarım.",
+    context: "İlişkide bir gerilim yaşandığında içinizde ne kadar 'bu biter' kaygısı doğar?",
+    dimension: "Kaygı", reverse: false
+  },
+  {
+    text: "Bu kişinin beni, benim onu önemsediğim kadar önemsemeyeceğinden endişe duyarım.",
+    context: "Verdiğiniz ile aldığınız dengesini ne sıklıkla sorgulaarsınız?",
+    dimension: "Kaygı", reverse: false
+  }
+];
+
+const answers = new Array(9).fill(null);
+
+const styles = {
+  "Güvenli": {
+    desc: "<strong>Güvenli bağlananlar</strong>, yakınlık ile bağımsızlığı bir arada taşıyabilirler. Partnerlerine güvenirler, ihtiyaç duyduklarında destek isterler ve reddedilme korkusu onları felç etmez. İlişkide kendileri olabilirler — ne aşırı yapışan ne de sürekli mesafe koyan.",
+    strengths: ["Duyguları açıkça ifade edebilme", "İhtiyaç duyunca yardım isteyebilme", "Çatışmayı yıkıcı görmeme", "Kararlarda panik yapmadan düşünebilme"],
+    challenges: ["Zorluk bağlanmada değil, değer uyumsuzluğunda olabilir", "Güvenli hissedilen ilişkide de büyüme durabilir", "Kalıpları fark etmek daha zor olabilir"],
+    decisionImpact: "Güvenli bağlanma, karar alma sürecini <strong>en elverişli</strong> zemine oturtur. Korku değil gerçek ihtiyaç rehberlik eder. Zorluk bağlanmada değil; <strong>değerlerin, yaşam beklentilerinin veya iletişim örüntülerinin uyumsuzluğunda</strong> yatıyor olabilir. Kararı verememek bağlanmadan değil, o altta yatan meseleden geliyor olabilir.",
+    coaching: "Güvenli profilde koçluk süreci genellikle <strong>değerleri netleştirme ve gerçek ihtiyaçları sesli düşünme</strong> üzerine kurulur. 'Ne hissediyorum?' sorusu erişilebilir — ama 'Bu hissin altında ne var?' sorusu çoğu zaman daha derin bir çalışma zemini açar."
+  },
+  "Saplantılı": {
+    desc: "<strong>Saplantılı bağlananlar</strong> ilişkiye yüksek değer verirler; ancak partnerlerini kaybetme korkusu yaşamlarının büyük bir bölümünü kaplar. Onay ve güvence arayışı güçlüdür. Sevildiklerinden emin olmak için sürekli işaret ararlar ve bu ihtiyaç zaman zaman ilişkiyi yorabilir.",
+    strengths: ["Derin bağ kurma kapasitesi", "Yüksek empati", "İlişkiye yatırım yapma isteği", "Duygusal dürüstlük"],
+    challenges: ["Duygusal yoğunluğu gerçeklikle karıştırma", "Kalmak için yanlış sebepler üretme", "Ayrılık korkusuyla karar verme", "Partnerden aşırı onay beklentisi"],
+    decisionImpact: "Saplantılı bağlanmada karar alma süreci <strong>duygusal yoğunlukla bulutlanır</strong>. 'Onu seviyorum' ile 'onsuz yapamam' arasındaki farkı görmek zorlaşır. Büyük tartışmalardan hemen sonra 'her şey bitti' ya da büyük yakınlaşmalardan hemen sonra 'her şey yolunda' diyebilirsiniz. Bu dalgalanma, kararı gerçek sesinden değil anlık duygusundan vermenize yol açabilir.",
+    coaching: "Karar anında kendinize şunu sorun: <strong>'Bu kararı veriyor muyum, yoksa terk edilme korkusundan mı kaçıyorum?'</strong> İkisi çok farklı yerlere götürür. Koçluk sürecinde en değerli çalışma, duygusal yoğunluk ile gerçek karar arasındaki farkı öğrenmektir."
+  },
+  "Kaçınan": {
+    desc: "<strong>Kaçınan bağlananlar</strong> duygusal bağımlılıktan kaçınır, bağımsızlıklarına yüksek değer verirler. Yakınlık kurma ve iç dünyayı paylaşma konusunda zorlanabilirler — bu bir soğukluk değil, bir öz-koruma mekanizmasıdır. Çoğu zaman 'ihtiyaçsız' görünürler; ama bu görüntü gerçek bir ihtiyaçsızlık değildir.",
+    strengths: ["Duygusal dayanıklılık", "Bağımsız karar verebilme", "Paniklemeden mesafe koyabilme", "Rasyonel analiz yapabilme"],
+    challenges: ["Gerçek duyguya erişmekte zorlanma", "Erken kapanma ve 'zaten işe yaramazdı' düşüncesi", "Yakınlığı zayıflık olarak algılama", "İlişkide yalnızlık yaratma"],
+    decisionImpact: "Kaçınan bağlanmada en önemli risk, kararı <strong>duygusal savunma olarak vermektir</strong>. 'Ayrılmak istiyorum' bazen gerçek bir istekten, bazen yakınlıktan korktuğu için mesafe koymaktan gelir. İkisini ayırt etmek kritiktir. Benzer şekilde kalmak da bazen gerçek bir seçim, bazen değişimin yarattığı belirsizlikten kaçmaktır.",
+    coaching: "Koçluk sürecinde temel çalışma: <strong>gerçek karar ile savunmacı uzaklaşmayı birbirinden ayırt etmek.</strong> 'Bu kararı zaten vermek istiyordum' ile 'Bu kararı vermek yakınlığa kapıyı kapatır çünkü bu yakınlıktan korkuyorum' — ikisi de aynı kararı üretebilir, ama biri özgürlük diğeri kaçış taşır."
+  },
+  "Korkulu": {
+    desc: "<strong>Korkulu bağlananlar</strong> hem yakınlık ister hem de yakınlıktan korkarlar. Bu çelişki, ilişkiye tam anlamıyla dahil olmayı engeller. Bazen itmek bazen çekmek, bazen aşırı bağlanmak bazen aniden kapanmak — bu dalgalanma hem kişiyi hem de partneri yorar. Korkulu bağlanma genellikle geçmişte yaşanmış bir incinmenin izini taşır.",
+    strengths: ["Yüksek iç farkındalık (bu testi yapmak bile büyük bir adım)", "Derin duygu kapasitesi", "Değişime açıklık potansiyeli", "Gerçeği görmek için yeterli cesaret"],
+    challenges: ["Güven kurmakta zorlanma", "Hem itmek hem çekmek", "Karar verme sürecinde aşırı dalgalanma", "İncinme korkusuyla erken kapanma"],
+    decisionImpact: "Korkulu bağlanmada iki zıt güç aynı anda çeker: <strong>bağlanmak ve korunmak.</strong> Bu yüzden karar süreci özellikle ağır hisseder — hem kalmak hem gitmek tehlikeli görünür. Bazen bu ikisi arasında saatlerce, günlerce sallanmak mümkündür. Kararın kendisinden önce güvenli bir zemin oluşturmak daha değerlidir.",
+    coaching: "Koçluk sürecinde öncelik <strong>güvenli bir çalışma zemini oluşturmaktır.</strong> 'Ne karar vereceğim?' sorusundan önce 'Hangi koşullarda kendimi yeterince güvende hissederim ki bu soruya gerçekten bakabilirim?' sorusu daha verimli bir başlangıç noktasıdır."
+  }
+};
+
+function showForm() {
+  document.getElementById('intro').style.display = 'none';
+  document.getElementById('form-screen').style.display = 'block';
+  renderQuestions();
+  window.scrollTo(0, 0);
+}
+
+function renderQuestions() {
+  const container = document.getElementById('questions-container');
+  questions.forEach((q, i) => {
+    const block = document.createElement('div');
+    block.className = 'question-block';
+    block.style.animationDelay = (i * 0.06) + 's';
+    block.innerHTML = `
+      <div class="q-number">
+        <span>Soru ${i + 1} / 9</span>
+        <span class="q-dimension">${q.dimension}</span>
+      </div>
+      <div class="q-text">${q.text}</div>
+      <div class="q-context">${q.context}</div>
+      <div class="scale-wrapper">
+        <div class="scale-labels">
+          <span>Beni hiç tanımlamıyor</span>
+          <span>Beni tam tanımlıyor</span>
+        </div>
+        <div class="scale-options">
+          ${[1,2,3,4,5,6,7].map(v => `
+            <label class="scale-option">
+              <input type="radio" name="q${i}" value="${v}" onchange="setAnswer(${i}, ${v})">
+              <span class="scale-btn">${v}</span>
+            </label>
+          `).join('')}
+        </div>
+      </div>
+    `;
+    container.appendChild(block);
+  });
+}
+
+function setAnswer(qi, val) {
+  answers[qi] = val;
+  updateProgress();
+  checkSubmit();
+}
+
+function updateProgress() {
+  const answered = answers.filter(a => a !== null).length;
+  document.getElementById('progressBar').style.width = (answered / 9 * 100) + '%';
+}
+
+function checkSubmit() {
+  const allDone = answers.every(a => a !== null);
+  const btn = document.getElementById('submitBtn');
+  btn.disabled = !allDone;
+  if (allDone) {
+    document.getElementById('submitNote').textContent = 'Hazırsınız — sonuçlarınızı görebilirsiniz';
+    document.getElementById('submitNote').style.color = 'var(--gold-dim)';
+  }
+}
+
+function calculateResult() {
+  const scored = answers.map((val, i) => questions[i].reverse ? 8 - val : val);
+  const avoidRaw = scored.slice(0, 6).reduce((a, b) => a + b, 0) / 6;
+  const anxRaw = scored.slice(6, 9).reduce((a, b) => a + b, 0) / 3;
+
+  const highAvoid = avoidRaw >= 4;
+  const highAnx = anxRaw >= 4;
+
+  let styleName;
+  if (!highAvoid && !highAnx) styleName = "Güvenli";
+  else if (!highAvoid && highAnx) styleName = "Saplantılı";
+  else if (highAvoid && !highAnx) styleName = "Kaçınan";
+  else styleName = "Korkulu";
+
+  const s = styles[styleName];
+  const name = document.getElementById('nameInput').value.trim() || "Değerli Danışan";
+
+  document.getElementById('resultName').textContent = name.toUpperCase();
+  document.getElementById('resultStyleName').textContent = styleName + " Bağlanma";
+  document.getElementById('styleNameBig').textContent = styleName;
+  document.getElementById('styleDesc').innerHTML = s.desc;
+  document.getElementById('decisionImpact').innerHTML = s.decisionImpact;
+  document.getElementById('coachingNote').innerHTML = s.coaching;
+
+  document.getElementById('strengths').innerHTML = s.strengths.map(x => `<li>${x}</li>`).join('');
+  document.getElementById('challenges').innerHTML = s.challenges.map(x => `<li>${x}</li>`).join('');
+
+  document.getElementById('avoidScore').textContent = avoidRaw.toFixed(1);
+  document.getElementById('anxScore').textContent = anxRaw.toFixed(1);
+
+  setTimeout(() => {
+    document.getElementById('avoidBar').style.width = ((avoidRaw - 1) / 6 * 100) + '%';
+    document.getElementById('anxBar').style.width = ((anxRaw - 1) / 6 * 100) + '%';
+  }, 200);
+
+  document.getElementById('form-screen').style.display = 'none';
+  document.getElementById('result-screen').style.display = 'block';
+  document.getElementById('progressBar').style.width = '100%';
+  window.scrollTo(0, 0);
+}
+</script>
+</body>
+</html>
